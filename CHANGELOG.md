@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.12.0 RC 1
+
+- Check the private GitHub release feed from the desktop app and Stream Deck key settings.
+- Check automatically when the desktop app opens. Download and install only after the user chooses to update.
+
 ## 1.11.4
 
 - Added a hover highlight to the desktop app’s title bar buttons.

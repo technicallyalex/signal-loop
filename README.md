@@ -65,6 +65,10 @@ To build an update, increment the version in `plugin/manifest.json` and rebuild.
 - In the desktop app, open **Settings → Updates**.
 - In Stream Deck, select the Signal Loop key and expand **Updates**. This also works with a plug-in-only installation.
 
-Choose **Check for updates** to look in Downloads or the folder selected in the desktop app. Use **Choose an installer…** to pick a specific file. After Signal Loop verifies the package, select **Install update**. Stop any active test before installing. Windows Setup upgrades the current installation and keeps your settings.
+Select **GitHub access…** and enter a fine-grained token scoped to `technicallyalex/signal-loop` with **Contents** set to **Read-only**. Your GitHub account must have access to the private repository. Windows protects the saved token for your account. **Check for updates** reads the private GitHub Releases feed. The desktop app checks when it opens unless you turn off **Check when Signal Loop opens**. [Create a fine-grained token](https://github.com/settings/personal-access-tokens/new)
+
+Select **Install update** to download and verify the installer and checksum. Setup asks for confirmation before installing. To install a downloaded copy manually, use **Choose an installer…** with the MSI and its `.sha256` file in the same folder. Stop any active test before installing. Windows Setup keeps your settings.
+
+For release candidates, publish a GitHub prerelease tagged `vX.Y.Z-rc.N` with `SignalLoop-X.Y.Z-Setup.msi` and its matching `.sha256` file. Increase the MSI version for each update you want earlier builds to discover.
 
 If Setup includes the Stream Deck plug-in, approve the new package in Stream Deck. If you skipped that prompt, choose **Check for updates** and then **Update plug-in** in the key settings to reopen it. Keep the plug-in and action UUIDs to retain existing key assignments.

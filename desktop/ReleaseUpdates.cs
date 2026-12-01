@@ -12,6 +12,8 @@ internal static class ReleaseUpdates
     {
         internal string FilePath;
         internal Version Version;
+        internal long InstallerAsset;
+        internal long ChecksumAsset;
     }
 
     internal static Candidate Find(string directory, Version installed, out int skipped)

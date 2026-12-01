@@ -226,6 +226,8 @@
           </StackPanel>
           <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
             <TextBlock x:Name="VersionText" Foreground="{DynamicResource CabinetMuted}" FontSize="11" VerticalAlignment="Center" Margin="0,0,10,0"/>
+            <Button x:Name="UpdateAvailable" Content="Update available" Visibility="Collapsed"
+                    Style="{StaticResource CabinetButton}" Margin="0,0,6,0"/>
             <Button x:Name="SettingsButton" Content="_Settings" Style="{StaticResource CabinetButton}" Margin="0,0,13,0"/>
             <Button x:Name="MinimizeWindow" Style="{StaticResource CabinetButton}" Width="35" Padding="0"
                     Content="−" Margin="0,0,4,0" FontSize="16" ToolTip="Minimize" AutomationProperties.Name="Minimize"/>
@@ -328,10 +330,16 @@
               </WrapPanel>
             </StackPanel>
           </Border>
-          <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,13,0,14">
+          <Border x:Name="UpdatesSection" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,13,0,14">
             <StackPanel>
               <TextBlock Text="UPDATES" Style="{StaticResource Section}" Margin="0,0,0,5"/>
-              <TextBlock Text="Save the installer and its matching verification file (.sha256) in the same folder. Then check for updates."
+              <TextBlock x:Name="GitHubAccessStatus" TextWrapping="Wrap" Margin="0,0,0,6"/>
+              <WrapPanel Margin="0,0,0,10">
+                <Button x:Name="GitHubAccess" Content="_GitHub access…" Margin="0,0,10,0"/>
+                <CheckBox x:Name="CheckOnOpen" Content="Check when Signal Loop opens" VerticalAlignment="Center"
+                          Foreground="{DynamicResource Ink}"/>
+              </WrapPanel>
+              <TextBlock Text="For a local update, keep the installer and its .sha256 file together."
                          TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,0,0,8" FontSize="12"/>
               <DockPanel Margin="0,0,0,8">
                 <Button x:Name="ChooseUpdateFolder" Content="Choose _folder…" DockPanel.Dock="Right" Margin="7,0,0,0" Padding="9,5"/>

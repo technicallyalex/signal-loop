@@ -18,6 +18,7 @@ internal static class DesktopControl
         public AudioDevices.PlaybackMode mode { get; set; }
         public string theme { get; set; }
         public string updateFolder { get; set; }
+        public bool? checkUpdatesOnOpen { get; set; }
     }
 
     internal static readonly string SettingsPath = Path.Combine(Environment.GetFolderPath(

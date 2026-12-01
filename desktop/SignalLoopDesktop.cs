@@ -285,9 +285,12 @@ internal sealed partial class SignalLoopDesktop
 
     private void ShowWindow()
     {
+        bool firstOpen = !window.IsVisible;
         if (!window.IsVisible) window.Show();
         if (window.WindowState == WindowState.Minimized) window.WindowState = WindowState.Normal;
         window.Activate();
+        if (firstOpen && savedSettings.checkUpdatesOnOpen != false)
+            window.Dispatcher.BeginInvoke(new Action(() => CheckUpdates(true)));
     }
 
     private DesktopControl.State DispatchControl(DesktopControl.Request request)
@@ -328,6 +331,9 @@ internal sealed partial class SignalLoopDesktop
                     break;
                 case "updates-check":
                     CheckUpdates();
+                    break;
+                case "updates-access":
+                    window.Dispatcher.BeginInvoke(new Action(ConfigureGitHubAccess));
                     break;
                 case "updates-browse":
                     window.Dispatcher.BeginInvoke(new Action(BrowseUpdate));

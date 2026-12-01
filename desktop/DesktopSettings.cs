@@ -37,6 +37,7 @@ internal sealed partial class SignalLoopDesktop
     private ReleaseUpdates.Candidate update;
     private bool updateBusy;
     private bool companionUpdateAvailable;
+    private Window githubAccessWindow;
     private long lastDeckContact;
     private int deckKeyCount;
 
@@ -69,6 +70,17 @@ internal sealed partial class SignalLoopDesktop
         Get<Button>("SettingsButton").Click += (s, e) => ShowSettings(!SettingsVisible);
         Get<Button>("ChooseUpdateFolder").Click += (s, e) => ChooseUpdateFolder();
         Get<Button>("CheckUpdates").Click += (s, e) => CheckUpdates();
+        Get<Button>("GitHubAccess").Click += (s, e) => ConfigureGitHubAccess();
+        Get<Button>("UpdateAvailable").Click += (s, e) =>
+        {
+            ShowSettings(true);
+            Get<Border>("UpdatesSection").BringIntoView();
+        };
+        var checkOnOpen = Get<CheckBox>("CheckOnOpen");
+        checkOnOpen.IsChecked = savedSettings.checkUpdatesOnOpen != false;
+        checkOnOpen.Checked += (s, e) => SaveAutoCheckPreference(true);
+        checkOnOpen.Unchecked += (s, e) => SaveAutoCheckPreference(false);
+        RefreshGitHubAccessLabel();
         Get<Button>("BrowseUpdate").Click += (s, e) => BrowseUpdate();
         Get<Button>("InstallUpdate").Click += (s, e) => InstallUpdate();
         Get<Button>("InstallPlugin").Click += (s, e) => OpenPluginPackage();
@@ -173,9 +185,81 @@ internal sealed partial class SignalLoopDesktop
 
     private Version InstalledRelease { get { return new Version(version.Major, version.Minor, version.Build); } }
 
-    private async void CheckUpdates()
+    private void SaveAutoCheckPreference(bool enabled)
     {
-        if (updateBusy || closing) return;
+        savedSettings.checkUpdatesOnOpen = enabled;
+        SaveSettings();
+    }
+
+    private void RefreshGitHubAccessLabel()
+    {
+        Get<TextBlock>("GitHubAccessStatus").Text = GitHubUpdates.HasAccess
+            ? "GitHub access saved. Update checks use the private release feed."
+            : "Add GitHub access to check the private release feed.";
+    }
+
+    private void ConfigureGitHubAccess()
+    {
+        if (closing || updateBusy) return;
+        if (githubAccessWindow != null) { githubAccessWindow.Activate(); return; }
+        var panel = new StackPanel { Margin = new Thickness(20) };
+        panel.Children.Add(new TextBlock {
+            Text = "Use a fine-grained token for " + GitHubUpdates.Repository + " with Contents set to Read-only.",
+            TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 10)
+        });
+        var token = new PasswordBox { Margin = new Thickness(0, 0, 0, 9) };
+        System.Windows.Automation.AutomationProperties.SetName(token, "GitHub access token");
+        panel.Children.Add(token);
+        var note = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) };
+        panel.Children.Add(note);
+        var buttons = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right };
+        var forget = new Button { Content = "Remove access", IsEnabled = GitHubUpdates.HasAccess,
+            Padding = new Thickness(9, 4, 9, 4), Margin = new Thickness(0, 0, 7, 0) };
+        var cancel = new Button { Content = "Cancel", IsCancel = true,
+            Padding = new Thickness(9, 4, 9, 4), Margin = new Thickness(0, 0, 7, 0) };
+        var save = new Button { Content = "Save and check", IsDefault = true, Padding = new Thickness(9, 4, 9, 4) };
+        buttons.Children.Add(forget);
+        buttons.Children.Add(cancel);
+        buttons.Children.Add(save);
+        panel.Children.Add(buttons);
+        var dialog = new Window { Title = "Signal Loop GitHub access", Width = 455, SizeToContent = SizeToContent.Height,
+            ResizeMode = ResizeMode.NoResize, Content = panel,
+            WindowStartupLocation = window.IsVisible ? WindowStartupLocation.CenterOwner : WindowStartupLocation.CenterScreen };
+        if (window.IsVisible) dialog.Owner = window;
+        cancel.Click += (s, e) => dialog.Close();
+        forget.Click += (s, e) =>
+        {
+            try
+            {
+                GitHubUpdates.ForgetToken();
+                update = null;
+                Get<TextBlock>("UpdateStatus").Text = "GitHub access removed.";
+                RefreshGitHubAccessLabel();
+                UpdateInstallerButtons();
+                dialog.Close();
+            }
+            catch (Exception error) { note.Text = UpdateError(error); }
+        };
+        save.Click += (s, e) =>
+        {
+            try
+            {
+                GitHubUpdates.SaveToken(token.Password.Trim());
+                RefreshGitHubAccessLabel();
+                dialog.Close();
+                CheckUpdates();
+            }
+            catch (Exception error) { note.Text = UpdateError(error); }
+        };
+        dialog.Loaded += (s, e) => token.Focus();
+        dialog.Closed += (s, e) => { token.Clear(); githubAccessWindow = null; };
+        githubAccessWindow = dialog;
+        dialog.ShowDialog();
+    }
+
+    private async void CheckUpdates(bool automatic = false)
+    {
+        if (updateBusy || closing || (automatic && !GitHubUpdates.HasAccess)) return;
         string folder = UpdateFolder;
         var current = InstalledRelease;
         var note = Get<TextBlock>("UpdateStatus");
@@ -188,11 +272,15 @@ internal sealed partial class SignalLoopDesktop
             var companion = InstalledCompanion();
             companionUpdateAvailable = companion != null && companion < version && File.Exists(CompanionPackagePath);
             int skipped = 0;
-            update = await Task.Run(() => ReleaseUpdates.Find(folder, current, out skipped));
+            bool online = GitHubUpdates.HasAccess;
+            update = await Task.Run(() => online
+                ? GitHubUpdates.Find(GitHubUpdates.ReadToken(), current)
+                : ReleaseUpdates.Find(folder, current, out skipped));
             note.Text = update != null ? UpdateReadyMessage(update.Version)
                 : companionUpdateAvailable ? "A Stream Deck plug-in update is ready. Approve the update in Stream Deck when prompted."
                 : skipped > 0 ? "No update could be verified. Make sure the installer and its matching .sha256 file are together."
-                : "There’s no newer Signal Loop installer in this folder.";
+                : online ? "You’re using the latest Signal Loop release."
+                : "No newer installer in this folder. Add GitHub access to check online.";
         }
         catch (DirectoryNotFoundException) { note.Text = "Choose a folder that contains the installer and its verification file."; }
         catch (UnauthorizedAccessException) { note.Text = "Signal Loop can’t read this folder. Choose a different update folder."; }
@@ -239,7 +327,9 @@ internal sealed partial class SignalLoopDesktop
         Get<Button>("CheckUpdates").IsEnabled = !updateBusy;
         Get<Button>("BrowseUpdate").IsEnabled = !updateBusy;
         Get<Button>("ChooseUpdateFolder").IsEnabled = !updateBusy;
+        Get<Button>("GitHubAccess").IsEnabled = !updateBusy;
         Get<Button>("InstallUpdate").IsEnabled = !updateBusy && update != null && active == null;
+        Get<Button>("UpdateAvailable").Visibility = update == null ? Visibility.Collapsed : Visibility.Visible;
         if (testStateChanged && !updateBusy && update != null)
             Get<TextBlock>("UpdateStatus").Text = UpdateReadyMessage(update.Version);
     }
@@ -257,12 +347,15 @@ internal sealed partial class SignalLoopDesktop
         var selected = update;
         updateBusy = true;
         UpdateInstallerButtons();
-        note.Text = "Checking the installer…";
+        note.Text = selected.FilePath == null ? "Downloading the installer from GitHub…" : "Checking the installer…";
         try
         {
-            var candidate = await Task.Run(() => ReleaseUpdates.Validate(selected.FilePath));
+            var candidate = await Task.Run(() => selected.FilePath == null
+                ? GitHubUpdates.Download(selected, GitHubUpdates.ReadToken())
+                : ReleaseUpdates.Validate(selected.FilePath));
             if (candidate.Version != selected.Version || candidate.Version <= InstalledRelease)
                 throw new InvalidDataException("The update changed. Check for updates again.");
+            update = candidate;
             note.Text = "Signal Loop v" + candidate.Version + " is ready to install.";
             if (active != null)
             {
