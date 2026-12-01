@@ -71,13 +71,6 @@
       <ComponentRef Id="MeasurementEngine"/>
       <ComponentRef Id="CompanionFiles"/>
     </Feature>
-    <UI>
-      <UIRef Id="WixUI_FeatureTree"/>
-      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="CustomizeDlg" Order="10">NOT Installed</Publish>
-      <Publish Dialog="CustomizeDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" Order="10">NOT Installed</Publish>
-      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="OpenCompanion" Order="1">
-        STREAMDECKHANDLER AND (&amp;StreamDeck = 3) AND (!StreamDeck &lt;&gt; 3 OR WIX_UPGRADE_DETECTED)
-      </Publish>
-    </UI>
+    <UIRef Id="SignalLoopSetup"/>
   </Product>
 </Wix>

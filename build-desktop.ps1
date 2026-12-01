@@ -69,10 +69,23 @@ $source = @('src/AcousticMeasurement.cs','src/AudioLatency.cs','src/DesktopContr
 if ($LASTEXITCODE -ne 0) { throw 'Desktop compilation failed.' }
 
 $object = Join-Path $build 'SignalLoopSetup.wixobj'
+$uiObject = Join-Path $build 'SignalLoopSetupUI.wixobj'
 $setup = Join-Path $build "SignalLoop-$version-Setup.msi"
+$setupLogo = Join-Path $build 'SignalLoopSetupLogo.bmp'
+$sourceImage = [Drawing.Image]::FromFile((Join-Path $build 'desktop-logo-dark.png'))
+$bitmap = [Drawing.Bitmap]::new(98,98,[Drawing.Imaging.PixelFormat]::Format24bppRgb)
+$graphics = [Drawing.Graphics]::FromImage($bitmap)
+try {
+    $graphics.Clear([Drawing.Color]::FromArgb(25,29,27))
+    $graphics.InterpolationMode = [Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+    $graphics.DrawImage($sourceImage,[Drawing.Rectangle]::new(0,0,98,98))
+    $bitmap.Save($setupLogo,[Drawing.Imaging.ImageFormat]::Bmp)
+} finally { $graphics.Dispose(); $bitmap.Dispose(); $sourceImage.Dispose() }
 & $candle -nologo -arch x64 "-dVersion=$version" "-dPayload=$stage" "-dAppIcon=$icon" -out $object (Join-Path $desktop 'setup.wxs')
 if ($LASTEXITCODE -ne 0) { throw 'Installer compilation failed.' }
-& $light -nologo -ext WixUIExtension -ext WixUtilExtension -out $setup $object
+& $candle -nologo -arch x64 "-dSetupLogo=$setupLogo" -out $uiObject (Join-Path $desktop 'setup-ui.wxs')
+if ($LASTEXITCODE -ne 0) { throw 'Installer interface compilation failed.' }
+& $light -nologo -ext WixUIExtension -ext WixUtilExtension -out $setup $object $uiObject
 if ($LASTEXITCODE -ne 0) { throw 'MSI packaging failed.' }
 $hash = (Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash.ToLowerInvariant()
 [IO.File]::WriteAllText($setup + '.sha256', $hash + '  ' + [IO.Path]::GetFileName($setup) + "`r`n",

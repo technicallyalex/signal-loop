@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.2
+
+- Simplified Windows Setup to one screen with checkboxes for the desktop app and Stream Deck plug-in.
+
 ## 1.11.1
 
 - Added one Windows installer for the desktop app, the Stream Deck plug-in, or both.

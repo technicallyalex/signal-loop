@@ -4,11 +4,11 @@ Signal Loop measures the end-to-end playback delay of your Windows audio setup. 
 
 ## Install
 
-Run `SignalLoop-<version>-Setup.msi`. For a new installation, Setup selects both components. To skip one, select the icon beside it and choose **Entire feature will be unavailable**.
+Run `SignalLoop-<version>-Setup.msi`. For a new installation, Setup checks both components. Uncheck any component you want to skip, then select **Install**.
 
 | Component | What you get |
 | --- | --- |
-| **Signal Loop desktop app** | Live playback delay, an oscilloscope-style graph, and audio details. |
+| **Signal Loop desktop app** | Measure playback delay and inspect your audio setup. |
 | **Stream Deck plug-in** | A key that starts and stops measurements and shows the delay. Setup includes the background measurement engine for plug-in-only use. |
 
 Install Elgato Stream Deck before choosing the plug-in. When Setup finishes, approve the import in Stream Deck. To finish the import later, open **Install Signal Loop Stream Deck plug-in** from the Start menu. You can rerun the same MSI and choose **Change** to add a component. After removing the plug-in component, remove the imported plug-in in Stream Deck if you no longer want it there. [Elgato plug-in installation](https://docs.elgato.com/streamdeck/sdk/v1/introduction/distribution/)
