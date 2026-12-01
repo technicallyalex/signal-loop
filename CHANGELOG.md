@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.12.1 RC 2
+
+- The desktop app and Stream Deck key can check for and download release updates from GitHub without signing in.
+
 ## 1.12.0 RC 1
 
 - Check the private GitHub release feed from the desktop app and Stream Deck key settings.

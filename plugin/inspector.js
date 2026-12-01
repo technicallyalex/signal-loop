@@ -1,7 +1,7 @@
 const ui = Object.fromEntries(
     ["key-preview", "phase", "reading", "status", "toggle", "open", "theme",
         "use-app", "refresh", "output", "input", "mode", "mode-help", "route-source", "route-status", "active-route",
-        "update-status", "check-updates", "github-access", "browse-update", "install-update", "update-companion"]
+        "update-status", "check-updates", "browse-update", "install-update", "update-companion"]
         .map(id => [id, document.getElementById(id)])
 );
 const phases = {
@@ -91,14 +91,13 @@ window.connectElgatoStreamDeckSocket = (port, uuid, event, _info, actionInfo) =>
         const updates = state.updates || {};
         const blocked = connection.readyState !== WebSocket.OPEN || updatePending || updates.busy;
         ui["check-updates"].disabled = Boolean(blocked);
-        ui["github-access"].disabled = Boolean(blocked);
         ui["browse-update"].disabled = Boolean(blocked);
         ui["install-update"].hidden = !updates.availableVersion;
         ui["install-update"].disabled = Boolean(blocked || running);
         ui["update-companion"].hidden = !updates.companionAvailable;
         ui["update-companion"].disabled = Boolean(blocked || running);
         const status = updateError || (updatePending ? "Opening update controls…" : updates.status) ||
-            "Add GitHub access to check the private release feed.";
+            "Check GitHub for a newer release.";
         const note = running && updates.companionAvailable && !updates.availableVersion
             ? status + " Stop the test before updating." : status;
         if (ui["update-status"].textContent !== note) ui["update-status"].textContent = note;
@@ -173,7 +172,6 @@ window.connectElgatoStreamDeckSocket = (port, uuid, event, _info, actionInfo) =>
     ui.refresh.onclick = () => send("list");
     ui.toggle.onclick = () => send("toggle");
     ui["check-updates"].onclick = () => requestUpdate("updates-check");
-    ui["github-access"].onclick = () => requestUpdate("updates-access");
     ui["browse-update"].onclick = () => requestUpdate("updates-browse");
     ui["install-update"].onclick = () => requestUpdate("updates-install");
     ui["update-companion"].onclick = () => requestUpdate("updates-companion");

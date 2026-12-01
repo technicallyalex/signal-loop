@@ -169,7 +169,6 @@ internal sealed class Program
                         await Control(context, key, "open");
                         break;
                     case "updates-check":
-                    case "updates-access":
                     case "updates-browse":
                     case "updates-install":
                     case "updates-companion":

@@ -333,12 +333,8 @@
           <Border x:Name="UpdatesSection" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,13,0,14">
             <StackPanel>
               <TextBlock Text="UPDATES" Style="{StaticResource Section}" Margin="0,0,0,5"/>
-              <TextBlock x:Name="GitHubAccessStatus" TextWrapping="Wrap" Margin="0,0,0,6"/>
-              <WrapPanel Margin="0,0,0,10">
-                <Button x:Name="GitHubAccess" Content="_GitHub access…" Margin="0,0,10,0"/>
-                <CheckBox x:Name="CheckOnOpen" Content="Check when Signal Loop opens" VerticalAlignment="Center"
-                          Foreground="{DynamicResource Ink}"/>
-              </WrapPanel>
+              <CheckBox x:Name="CheckOnOpen" Content="Check for updates when Signal Loop opens"
+                        Margin="0,0,0,10" Foreground="{DynamicResource Ink}"/>
               <TextBlock Text="For a local update, keep the installer and its .sha256 file together."
                          TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,0,0,8" FontSize="12"/>
               <DockPanel Margin="0,0,0,8">

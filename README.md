@@ -4,6 +4,8 @@ Signal Loop measures the end-to-end playback delay of your Windows audio setup. 
 
 ## Install
 
+[Download the unified Windows installer from GitHub Releases](https://github.com/technicallyalex/signal-loop/releases).
+
 Run `SignalLoop-<version>-Setup.msi`. For a new installation, Setup checks both components. Uncheck any component you want to skip, then select **Install**.
 
 | Component | What you get |
@@ -65,7 +67,7 @@ To build an update, increment the version in `plugin/manifest.json` and rebuild.
 - In the desktop app, open **Settings → Updates**.
 - In Stream Deck, select the Signal Loop key and expand **Updates**. This also works with a plug-in-only installation.
 
-Select **GitHub access…** and enter a fine-grained token scoped to `technicallyalex/signal-loop` with **Contents** set to **Read-only**. Your GitHub account must have access to the private repository. Windows protects the saved token for your account. **Check for updates** reads the private GitHub Releases feed. The desktop app checks when it opens unless you turn off **Check when Signal Loop opens**. [Create a fine-grained token](https://github.com/settings/personal-access-tokens/new)
+The desktop app checks for updates when it opens. You can turn that off in Settings. **Check for updates** checks GitHub at any time from either interface. Anyone can download the release without a GitHub account. [Signal Loop releases](https://github.com/technicallyalex/signal-loop/releases)
 
 Select **Install update** to download and verify the installer and checksum. Setup asks for confirmation before installing. To install a downloaded copy manually, use **Choose an installer…** with the MSI and its `.sha256` file in the same folder. Stop any active test before installing. Windows Setup keeps your settings.
 

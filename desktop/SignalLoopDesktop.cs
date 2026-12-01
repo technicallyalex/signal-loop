@@ -332,9 +332,6 @@ internal sealed partial class SignalLoopDesktop
                 case "updates-check":
                     CheckUpdates();
                     break;
-                case "updates-access":
-                    window.Dispatcher.BeginInvoke(new Action(ConfigureGitHubAccess));
-                    break;
                 case "updates-browse":
                     window.Dispatcher.BeginInvoke(new Action(BrowseUpdate));
                     break;

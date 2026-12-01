@@ -65,7 +65,7 @@ $refs = @('WindowsBase.dll','PresentationCore.dll','PresentationFramework.dll') 
     ForEach-Object { '/reference:' + (Join-Path $framework ('WPF/' + $_)) }
 $source = @('src/AcousticMeasurement.cs','src/AudioLatency.cs','src/DesktopControl.cs','desktop/SignalLoopDesktop.cs','desktop/DesktopSettings.cs','desktop/PhosphorPlot.cs','desktop/ReleaseUpdates.cs','desktop/GitHubUpdates.cs','desktop/ControlFrame.cs') |
     ForEach-Object { Join-Path $root $_ }
-& $compiler /nologo /target:winexe /platform:x64 /optimize+ /warnaserror+ /reference:System.Xaml.dll /reference:System.Security.dll /reference:System.Web.Extensions.dll /reference:System.Windows.Forms.dll $refs "/win32icon:$icon" "/resource:$xaml,SignalLoop.Window.xaml" $themeLogos "/out:$exe" $assembly $source
+& $compiler /nologo /target:winexe /platform:x64 /optimize+ /warnaserror+ /reference:System.Xaml.dll /reference:System.Web.Extensions.dll /reference:System.Windows.Forms.dll $refs "/win32icon:$icon" "/resource:$xaml,SignalLoop.Window.xaml" $themeLogos "/out:$exe" $assembly $source
 if ($LASTEXITCODE -ne 0) { throw 'Desktop compilation failed.' }
 
 $object = Join-Path $build 'SignalLoopSetup.wixobj'
