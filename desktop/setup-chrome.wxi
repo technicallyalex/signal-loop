@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Include xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Control Id="Heading" Type="Text" X="24" Y="22" Width="265" Height="33" Text="{\SetupHeading}$(var.PanelTitle)"/>
+  <Control Id="Logo" Type="Bitmap" X="295" Y="13" Width="49" Height="49" Text="SetupLogo"/>
+  <Control Id="Footer" Type="Line" X="24" Y="187" Width="322" Height="0"/>
+</Include>

@@ -83,9 +83,9 @@ try {
 } finally { $graphics.Dispose(); $bitmap.Dispose(); $sourceImage.Dispose() }
 & $candle -nologo -arch x64 "-dVersion=$version" "-dPayload=$stage" "-dAppIcon=$icon" -out $object (Join-Path $desktop 'setup.wxs')
 if ($LASTEXITCODE -ne 0) { throw 'Installer compilation failed.' }
-& $candle -nologo -arch x64 "-dSetupLogo=$setupLogo" -out $uiObject (Join-Path $desktop 'setup-ui.wxs')
+& $candle -nologo -arch x64 "-I$desktop" "-dSetupLogo=$setupLogo" -out $uiObject (Join-Path $desktop 'setup-ui.wxs')
 if ($LASTEXITCODE -ne 0) { throw 'Installer interface compilation failed.' }
-& $light -nologo -ext WixUIExtension -ext WixUtilExtension -out $setup $object $uiObject
+& $light -nologo -ext WixUtilExtension -out $setup $object $uiObject
 if ($LASTEXITCODE -ne 0) { throw 'MSI packaging failed.' }
 $hash = (Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash.ToLowerInvariant()
 [IO.File]::WriteAllText($setup + '.sha256', $hash + '  ' + [IO.Path]::GetFileName($setup) + "`r`n",

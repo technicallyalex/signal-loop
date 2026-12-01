@@ -14,15 +14,21 @@
       </Custom>
       <Custom Action="UseApplyLabel" After="CheckStreamDeck">Installed</Custom>
       <Show Dialog="SelectComponents" After="UseApplyLabel">NOT Installed</Show>
-      <Show Dialog="ProgressDlg" Before="SignalLoopProgress">0</Show>
+      <Show Dialog="PrepareDlg" Before="AppSearch">1</Show>
+      <Show Dialog="SetupMaintenance" After="SelectComponents">Installed AND NOT (RESUME OR Preselected OR REMOVE~="ALL")</Show>
+      <Show Dialog="ResumeDlg" After="SetupMaintenance">Installed AND RESUME</Show>
       <Show Dialog="SignalLoopProgress" Before="ExecuteAction">1</Show>
       <Show Dialog="SignalLoopDone" OnExit="success">1</Show>
+      <Show Dialog="UserExit" OnExit="cancel">1</Show>
+      <Show Dialog="FatalError" OnExit="error">1</Show>
     </InstallUISequence>
     <AdminUISequence>
+      <Show Dialog="SignalLoopProgress" Before="ExecuteAction">1</Show>
       <Show Dialog="SignalLoopDone" OnExit="success">1</Show>
+      <Show Dialog="UserExit" OnExit="cancel">1</Show>
+      <Show Dialog="FatalError" OnExit="error">1</Show>
     </AdminUISequence>
 
-    <UIRef Id="WixUI_Common"/>
     <UI Id="SignalLoopSetup">
       <Property Id="DefaultUIFont" Value="SetupBody"/>
       <Property Id="SetupAction" Value="Install"/>
@@ -30,26 +36,15 @@
       <TextStyle Id="SetupHeading" FaceName="Segoe UI" Size="20" Bold="yes"/>
       <TextStyle Id="SetupLabel" FaceName="Segoe UI" Size="11" Bold="yes"/>
       <TextStyle Id="SetupMuted" FaceName="Segoe UI" Size="9" Red="76" Green="84" Blue="79"/>
-      <TextStyle Id="WixUI_Font_Bigger" FaceName="Segoe UI" Size="12"/>
-      <TextStyle Id="WixUI_Font_Title" FaceName="Segoe UI" Size="9" Bold="yes"/>
-      <DialogRef Id="ErrorDlg"/>
-      <DialogRef Id="FatalError"/>
-      <DialogRef Id="FilesInUse"/>
-      <DialogRef Id="MsiRMFilesInUse"/>
-      <DialogRef Id="PrepareDlg"/>
-      <DialogRef Id="ResumeDlg"/>
-      <DialogRef Id="UserExit"/>
+      <Property Id="ErrorDialog" Value="ErrorDlg"/>
+      <Property Id="SetupCloseApps" Value="close"/>
 
-      <Publish Dialog="MaintenanceWelcomeDlg" Control="Next" Event="NewDialog" Value="MaintenanceTypeDlg">1</Publish>
-      <Publish Dialog="MaintenanceTypeDlg" Control="Back" Event="NewDialog" Value="MaintenanceWelcomeDlg">1</Publish>
-      <Publish Dialog="MaintenanceTypeDlg" Control="ChangeButton" Event="NewDialog" Value="SelectComponents" Order="10">1</Publish>
-      <Publish Dialog="MaintenanceTypeDlg" Control="RepairButton" Event="NewDialog" Value="VerifyReadyDlg" Order="10">1</Publish>
-      <Publish Dialog="MaintenanceTypeDlg" Control="RemoveButton" Event="NewDialog" Value="VerifyReadyDlg" Order="10">1</Publish>
-      <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="MaintenanceTypeDlg">1</Publish>
+      <?include setup-secondary.wxi ?>
 
       <Dialog Id="SelectComponents" Width="370" Height="222" Title="Signal Loop Setup" TrackDiskSpace="yes">
-        <Control Id="Heading" Type="Text" X="24" Y="22" Width="245" Height="30" Text="{\SetupHeading}Signal Loop"/>
-        <Control Id="Logo" Type="Bitmap" X="295" Y="13" Width="49" Height="49" Text="SetupLogo"/>
+        <?define PanelTitle = "Signal Loop" ?>
+        <?include setup-chrome.wxi ?>
+        <?undef PanelTitle ?>
         <Control Id="Version" Type="Text" X="25" Y="54" Width="242" Height="14" Text="{\SetupMuted}SETUP  [ProductVersion]"/>
         <Control Id="Intro" Type="Text" X="24" Y="77" Width="322" Height="17" Text="Choose what to install."/>
         <Control Id="Desktop" Type="CheckBox" X="24" Y="103" Width="320" Height="17" Property="SELECTDESKTOP"
@@ -60,9 +55,8 @@
                  CheckBoxValue="1" Text="{\SetupLabel}Stream Deck plug-in"/>
         <Control Id="DeckDetails" Type="Text" X="38" Y="161" Width="305" Height="27"
                  Text="{\SetupMuted}Measure from a Stream Deck key. Requires Elgato Stream Deck."/>
-        <Control Id="Footer" Type="Line" X="24" Y="187" Width="322" Height="0"/>
         <Control Id="Cancel" Type="PushButton" X="208" Y="196" Width="62" Height="18" Cancel="yes" Text="Cancel">
-          <Publish Event="EndDialog" Value="Exit">1</Publish>
+          <Publish Event="SpawnDialog" Value="CancelDlg">1</Publish>
         </Control>
         <Control Id="Install" Type="PushButton" X="280" Y="196" Width="66" Height="18" Default="yes" Text="[SetupAction]">
           <Condition Action="disable">NOT SELECTDESKTOP AND NOT SELECTDECK</Condition>
@@ -77,21 +71,26 @@
       </Dialog>
 
       <Dialog Id="SignalLoopProgress" Width="370" Height="222" Title="Signal Loop Setup" Modeless="yes">
-        <Control Id="Heading" Type="Text" X="24" Y="22" Width="250" Height="30" Text="{\SetupHeading}Signal Loop"/>
-        <Control Id="Logo" Type="Bitmap" X="295" Y="13" Width="49" Height="49" Text="SetupLogo"/>
-        <Control Id="Status" Type="Text" X="24" Y="79" Width="322" Height="18" Text="Applying your changes…"/>
+        <?define PanelTitle = "Signal Loop" ?>
+        <?include setup-chrome.wxi ?>
+        <?undef PanelTitle ?>
+        <Control Id="Status" Type="Text" X="24" Y="79" Width="322" Height="18" Text="Applying your changes..."/>
         <Control Id="Progress" Type="ProgressBar" X="24" Y="108" Width="322" Height="11" Text="Setup progress">
           <Subscribe Event="SetProgress" Attribute="Progress"/>
         </Control>
-        <Control Id="Footer" Type="Line" X="24" Y="187" Width="322" Height="0"/>
         <Control Id="Cancel" Type="PushButton" X="280" Y="196" Width="66" Height="18" Default="yes" Cancel="yes" Text="Cancel">
           <Publish Event="SpawnDialog" Value="CancelDlg">1</Publish>
         </Control>
       </Dialog>
 
       <Dialog Id="SignalLoopDone" Width="370" Height="222" Title="Signal Loop Setup">
-        <Control Id="Heading" Type="Text" X="24" Y="22" Width="250" Height="30" Text="{\SetupHeading}Setup complete"/>
-        <Control Id="Logo" Type="Bitmap" X="295" Y="13" Width="49" Height="49" Text="SetupLogo"/>
+        <?define PanelTitle = "Setup complete" ?>
+        <?include setup-chrome.wxi ?>
+        <?undef PanelTitle ?>
+        <Control Id="Removed" Type="Text" X="24" Y="78" Width="322" Height="35" Hidden="yes"
+                 Text="Signal Loop was removed. If you also imported the key, remove it in Stream Deck.">
+          <Condition Action="show">REMOVE~="ALL"</Condition>
+        </Control>
         <Control Id="DesktopReady" Type="Text" X="24" Y="78" Width="322" Height="17" Hidden="yes"
                  Text="Open Signal Loop from the Start menu.">
           <Condition Action="show">&amp;SignalLoop = 3 OR (&amp;SignalLoop = -1 AND !SignalLoop = 3)</Condition>
@@ -104,7 +103,6 @@
                  Text="Install Elgato Stream Deck, then open Install Signal Loop Stream Deck plug-in from the Start menu.">
           <Condition Action="show">NOT STREAMDECKHANDLER AND (&amp;StreamDeck = 3) AND (!StreamDeck &lt;&gt; 3 OR WIX_UPGRADE_DETECTED)</Condition>
         </Control>
-        <Control Id="Footer" Type="Line" X="24" Y="187" Width="322" Height="0"/>
         <Control Id="Finish" Type="PushButton" X="280" Y="196" Width="66" Height="18" Default="yes" Cancel="yes" Text="Finish">
           <Publish Event="DoAction" Value="OpenCompanion" Order="1">
             STREAMDECKHANDLER AND (&amp;StreamDeck = 3) AND (!StreamDeck &lt;&gt; 3 OR WIX_UPGRADE_DETECTED)

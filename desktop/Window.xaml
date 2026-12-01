@@ -115,11 +115,22 @@
                         VerticalAlignment="Top" IsHitTestVisible="False"/>
                 <Border Height="2" Margin="4,0,4,2" Background="#660E0A05"
                         VerticalAlignment="Bottom" IsHitTestVisible="False"/>
+                <Border x:Name="HoverGlow" Margin="1" CornerRadius="2" Background="#34FFF1CB"
+                        Visibility="Collapsed" IsHitTestVisible="False"/>
               </Grid>
               <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"
                                 RecognizesAccessKey="True"/>
             </Grid>
             <ControlTemplate.Triggers>
+              <MultiTrigger>
+                <MultiTrigger.Conditions>
+                  <Condition Property="IsMouseOver" Value="True"/>
+                  <Condition Property="IsEnabled" Value="True"/>
+                  <Condition Property="IsPressed" Value="False"/>
+                </MultiTrigger.Conditions>
+                <Setter TargetName="Rocker" Property="Outline" Value="#F6DBA1"/>
+                <Setter TargetName="HoverGlow" Property="Visibility" Value="Visible"/>
+              </MultiTrigger>
               <Trigger Property="IsPressed" Value="True">
                 <Setter TargetName="SwitchPlate" Property="Opacity" Value=".74"/>
                 <Setter TargetName="SwitchPlate" Property="RenderTransform">

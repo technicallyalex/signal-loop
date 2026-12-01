@@ -371,7 +371,7 @@ internal sealed partial class SignalLoopDesktop
         {
             if (!File.Exists(file))
             {
-                MessageBox.Show(window, "Run Signal Loop Setup again, choose Change, and select the Stream Deck plug-in.",
+                MessageBox.Show(window, "Run Signal Loop Setup again, choose Change components, and select the Stream Deck plug-in.",
                     "Stream Deck plug-in", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }

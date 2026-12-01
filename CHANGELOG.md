@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.4
+
+- Added a hover highlight to the desktop app’s title bar buttons.
+- Matched Setup’s maintenance, confirmation, and recovery screens to the install screen.
+
 ## 1.11.3
 
 - Added update checks and installation controls to the Stream Deck key settings, including when only the plug-in is installed.

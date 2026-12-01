@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Include xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Dialog Id="SetupMaintenance" Width="370" Height="222" Title="Signal Loop Setup">
+    <?define PanelTitle = "Manage Signal Loop" ?>
+    <?include setup-chrome.wxi ?>
+    <?undef PanelTitle ?>
+    <Control Id="Change" Type="PushButton" X="24" Y="77" Width="100" Height="19" Default="yes" Text="Change components">
+      <Publish Event="NewDialog" Value="SelectComponents">1</Publish>
+    </Control>
+    <Control Id="ChangeDetails" Type="Text" X="135" Y="79" Width="210" Height="30"
+             Text="{\SetupMuted}Add or remove the app or plug-in."/>
+    <Control Id="Repair" Type="PushButton" X="24" Y="113" Width="100" Height="19" Text="Repair">
+      <Publish Property="SetupOperation" Value="Repair" Order="1">1</Publish>
+      <Publish Property="SetupMessage" Value="Reinstall the selected components. Your settings will be kept." Order="2">1</Publish>
+      <Publish Event="NewDialog" Value="SetupConfirm" Order="3">1</Publish>
+    </Control>
+    <Control Id="RepairDetails" Type="Text" X="135" Y="115" Width="210" Height="30"
+             Text="{\SetupMuted}Replace missing or damaged files."/>
+    <Control Id="Remove" Type="PushButton" X="24" Y="149" Width="100" Height="19" Text="Remove">
+      <Publish Property="SetupOperation" Value="Remove" Order="1">1</Publish>
+      <Publish Property="SetupMessage" Value="Remove Signal Loop from this PC. Your saved settings will be kept." Order="2">1</Publish>
+      <Publish Event="NewDialog" Value="SetupConfirm" Order="3">1</Publish>
+    </Control>
+    <Control Id="RemoveDetails" Type="Text" X="135" Y="151" Width="210" Height="28"
+             Text="{\SetupMuted}Uninstall Signal Loop."/>
+    <Control Id="Cancel" Type="PushButton" X="280" Y="196" Width="66" Height="18" Cancel="yes" Text="Cancel">
+      <Publish Event="SpawnDialog" Value="CancelDlg">1</Publish>
+    </Control>
+  </Dialog>
+
+  <Dialog Id="SetupConfirm" Width="370" Height="222" Title="Signal Loop Setup" TrackDiskSpace="yes">
+    <?define PanelTitle = "[SetupOperation] Signal Loop?" ?>
+    <?include setup-chrome.wxi ?>
+    <?undef PanelTitle ?>
+    <Control Id="Details" Type="Text" X="24" Y="78" Width="322" Height="62" Text="[SetupMessage]"/>
+    <Control Id="Back" Type="PushButton" X="208" Y="196" Width="62" Height="18" Default="yes" Cancel="yes" Text="Back">
+      <Publish Event="NewDialog" Value="SetupMaintenance">1</Publish>
+    </Control>
+    <Control Id="Confirm" Type="PushButton" X="280" Y="196" Width="66" Height="18" Text="[SetupOperation]">
+      <Publish Event="ReinstallMode" Value="ecmus" Order="1">SetupOperation = "Repair"</Publish>
+      <Publish Event="Reinstall" Value="ALL" Order="2">SetupOperation = "Repair"</Publish>
+      <Publish Event="Remove" Value="ALL" Order="3">SetupOperation = "Remove"</Publish>
+      <Publish Event="SpawnDialog" Value="OutOfDiskDlg" Order="4">OutOfDiskSpace = 1</Publish>
+      <Publish Event="EndDialog" Value="Return" Order="5">OutOfDiskSpace &lt;&gt; 1</Publish>
+    </Control>
+  </Dialog>
+
+  <Dialog Id="PrepareDlg" Width="370" Height="222" Title="Signal Loop Setup" Modeless="yes">
+    <?define PanelTitle = "Signal Loop" ?>
+    <?include setup-chrome.wxi ?>
+    <?undef PanelTitle ?>
+    <Control Id="Details" Type="Text" X="24" Y="78" Width="322" Height="24" Text="Preparing Setup..."/>
+    <Control Id="Cancel" Type="PushButton" X="280" Y="196" Width="66" Height="18" Default="yes" Cancel="yes" Text="Cancel">
+      <Publish Event="SpawnDialog" Value="CancelDlg">1</Publish>
+    </Control>
+  </Dialog>
+
+  <Dialog Id="ResumeDlg" Width="370" Height="222" Title="Signal Loop Setup" TrackDiskSpace="yes">
+    <?define PanelTitle = "Resume setup" ?>
+    <?include setup-chrome.wxi ?>
+    <?undef PanelTitle ?>
+    <Control Id="Details" Type="Text" X="24" Y="78" Width="322" Height="50"
+             Text="Continue from where setup stopped."/>
+    <Control Id="Cancel" Type="PushButton" X="208" Y="196" Width="62" Height="18" Cancel="yes" Text="Cancel">
+      <Publish Event="SpawnDialog" Value="CancelDlg">1</Publish>
+    </Control>
+    <Control Id="Continue" Type="PushButton" X="280" Y="196" Width="66" Height="18" Default="yes" Text="Continue">
+      <Publish Event="SpawnDialog" Value="OutOfDiskDlg" Order="1">OutOfDiskSpace = 1</Publish>
+      <Publish Event="EndDialog" Value="Return" Order="2">OutOfDiskSpace &lt;&gt; 1</Publish>
+    </Control>
+  </Dialog>
+
+  <Dialog Id="CancelDlg" Width="370" Height="222" Title="Signal Loop Setup">
+    <?define PanelTitle = "Cancel setup?" ?>
+    <?include setup-chrome.wxi ?>
+    <?undef PanelTitle ?>
+    <Control Id="Details" Type="Text" X="24" Y="78" Width="322" Height="48"
+             Text="You can run Setup again when you're ready."/>
+    <Control Id="Exit" Type="PushButton" X="196" Y="196" Width="74" Height="18" Text="Cancel setup">
+      <Publish Event="EndDialog" Value="Exit">1</Publish>
+    </Control>
+    <Control Id="Continue" Type="PushButton" X="280" Y="196" Width="66" Height="18" Default="yes" Cancel="yes" Text="Continue">
+      <Publish Event="EndDialog" Value="Return">1</Publish>
+    </Control>
+  </Dialog>
+
+  <Dialog Id="UserExit" Width="370" Height="222" Title="Signal Loop Setup">
+    <?define PanelTitle = "Setup canceled" ?>
+    <?include setup-chrome.wxi ?>
+    <?undef PanelTitle ?>
+    <Control Id="Finish" Type="PushButton" X="280" Y="196" Width="66" Height="18" Default="yes" Cancel="yes" Text="Close">
+      <Publish Event="EndDialog" Value="Return">1</Publish>
+    </Control>
+  </Dialog>
+
+  <Dialog Id="FatalError" Width="370" Height="222" Title="Signal Loop Setup">
+    <?define PanelTitle = "Setup couldn't finish" ?>
+    <?include setup-chrome.wxi ?>
+    <?undef PanelTitle ?>
+    <Control Id="Details" Type="Text" X="24" Y="78" Width="322" Height="60"
+             Text="Follow any instructions shown by Setup, then try again."/>
+    <Control Id="Finish" Type="PushButton" X="280" Y="196" Width="66" Height="18" Default="yes" Cancel="yes" Text="Close">
+      <Publish Event="EndDialog" Value="Return">1</Publish>
+    </Control>
+  </Dialog>
+
+  <Dialog Id="OutOfDiskDlg" Width="370" Height="222" Title="Signal Loop Setup">
+    <?define PanelTitle = "Not enough disk space" ?>
+    <?include setup-chrome.wxi ?>
+    <?undef PanelTitle ?>
+    <Control Id="Details" Type="Text" X="24" Y="78" Width="322" Height="60"
+             Text="Free up space on your Windows drive, then run Setup again."/>
+    <Control Id="Close" Type="PushButton" X="280" Y="196" Width="66" Height="18" Default="yes" Cancel="yes" Text="Close">
+      <Publish Event="EndDialog" Value="Return">1</Publish>
+    </Control>
+  </Dialog>
+
+  <Dialog Id="FilesInUse" Width="370" Height="222" Title="Signal Loop Setup" KeepModeless="yes">
+    <?define PanelTitle = "Close running apps" ?>
+    <?include setup-chrome.wxi ?>
+    <?undef PanelTitle ?>
+    <Control Id="Details" Type="Text" X="24" Y="69" Width="322" Height="25"
+             Text="Close these apps and select Retry. Continuing may require a restart."/>
+    <Control Id="List" Type="ListBox" X="24" Y="102" Width="322" Height="66" Property="FileInUseProcess" Sunken="yes"/>
+    <Control Id="Exit" Type="PushButton" X="128" Y="196" Width="62" Height="18" Cancel="yes" Text="Cancel">
+      <Publish Event="EndDialog" Value="Exit">1</Publish>
+    </Control>
+    <Control Id="Ignore" Type="PushButton" X="202" Y="196" Width="66" Height="18" Text="Continue">
+      <Publish Event="EndDialog" Value="Ignore">1</Publish>
+    </Control>
+    <Control Id="Retry" Type="PushButton" X="280" Y="196" Width="66" Height="18" Default="yes" Text="Retry">
+      <Publish Event="EndDialog" Value="Retry">1</Publish>
+    </Control>
+  </Dialog>
+
+  <Dialog Id="MsiRMFilesInUse" Width="370" Height="222" Title="Signal Loop Setup" KeepModeless="yes">
+    <?define PanelTitle = "Apps are in use" ?>
+    <?include setup-chrome.wxi ?>
+    <?undef PanelTitle ?>
+    <Control Id="Details" Type="Text" X="24" Y="63" Width="322" Height="16"
+             Text="Save your work before continuing."/>
+    <Control Id="List" Type="ListBox" X="24" Y="84" Width="322" Height="46" Property="FileInUseProcess" Sunken="yes"/>
+    <Control Id="CloseOption" Type="RadioButtonGroup" X="24" Y="137" Width="322" Height="42" Property="SetupCloseApps">
+      <RadioButtonGroup Property="SetupCloseApps">
+        <RadioButton Value="close" X="0" Y="0" Width="322" Height="16" Text="Close and reopen these apps automatically"/>
+        <RadioButton Value="leave" X="0" Y="20" Width="322" Height="16" Text="Leave them open and restart Windows later"/>
+      </RadioButtonGroup>
+    </Control>
+    <Control Id="Cancel" Type="PushButton" X="208" Y="196" Width="62" Height="18" Cancel="yes" Text="Cancel">
+      <Publish Event="EndDialog" Value="Exit">1</Publish>
+    </Control>
+    <Control Id="Continue" Type="PushButton" X="280" Y="196" Width="66" Height="18" Default="yes" Text="Continue">
+      <Publish Event="RMShutdownAndRestart" Value="0" Order="1">SetupCloseApps = "close"</Publish>
+      <Publish Event="EndDialog" Value="Return" Order="2">1</Publish>
+    </Control>
+  </Dialog>
+
+  <Dialog Id="ErrorDlg" Width="370" Height="222" Title="Signal Loop Setup" ErrorDialog="yes">
+    <?define PanelTitle = "Setup needs attention" ?>
+    <?include setup-chrome.wxi ?>
+    <?undef PanelTitle ?>
+    <Control Id="ErrorText" Type="Text" X="24" Y="70" Width="322" Height="105" TabSkip="no" NoPrefix="yes" Text=" "/>
+    <!-- Windows Installer selects and positions the buttons for the current message. -->
+    <Control Id="A" Type="PushButton" X="280" Y="196" Width="66" Height="18" TabSkip="yes" Text="Cancel">
+      <Publish Event="EndDialog" Value="ErrorAbort">1</Publish>
+    </Control>
+    <Control Id="C" Type="PushButton" X="280" Y="196" Width="66" Height="18" TabSkip="yes" Text="Cancel">
+      <Publish Event="EndDialog" Value="ErrorCancel">1</Publish>
+    </Control>
+    <Control Id="I" Type="PushButton" X="280" Y="196" Width="66" Height="18" TabSkip="yes" Text="Ignore">
+      <Publish Event="EndDialog" Value="ErrorIgnore">1</Publish>
+    </Control>
+    <Control Id="N" Type="PushButton" X="280" Y="196" Width="66" Height="18" TabSkip="yes" Text="No">
+      <Publish Event="EndDialog" Value="ErrorNo">1</Publish>
+    </Control>
+    <Control Id="O" Type="PushButton" X="280" Y="196" Width="66" Height="18" TabSkip="yes" Text="OK">
+      <Publish Event="EndDialog" Value="ErrorOk">1</Publish>
+    </Control>
+    <Control Id="R" Type="PushButton" X="280" Y="196" Width="66" Height="18" TabSkip="yes" Text="Retry">
+      <Publish Event="EndDialog" Value="ErrorRetry">1</Publish>
+    </Control>
+    <Control Id="Y" Type="PushButton" X="280" Y="196" Width="66" Height="18" TabSkip="yes" Text="Yes">
+      <Publish Event="EndDialog" Value="ErrorYes">1</Publish>
+    </Control>
+  </Dialog>
+</Include>
