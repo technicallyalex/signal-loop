@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="Signal Loop" Language="1033" Version="$(var.Version)" Manufacturer="Signal Loop"
+           UpgradeCode="90E37E9A-5A73-4059-B787-04890D01CFCB">
+    <Package InstallerVersion="500" Platform="x64" InstallScope="perUser" Compressed="yes"
+             Description="Signal Loop desktop app and Stream Deck plug-in"/>
+    <MajorUpgrade Schedule="afterInstallInitialize"
+                  DowngradeErrorMessage="A newer version of Signal Loop is already installed."/>
+    <MediaTemplate EmbedCab="yes"/>
+    <Property Id="ARPPRODUCTICON" Value="SignalLoopIcon"/>
+    <Icon Id="SignalLoopIcon" SourceFile="$(var.AppIcon)"/>
+    <Property Id="STREAMDECKHANDLER">
+      <RegistrySearch Id="ReadStreamDeckAssociation" Root="HKCR" Key=".streamDeckPlugin" Type="raw"/>
+    </Property>
+    <Property Id="WixShellExecTarget" Value="[#CompanionPlugin]"/>
+    <CustomAction Id="OpenCompanion" BinaryKey="WixCA" DllEntry="WixShellExec" Return="ignore" Impersonate="yes"/>
+    <CustomAction Id="RequireComponent" Error="Select the desktop app, the Stream Deck plug-in, or both."/>
+    <InstallExecuteSequence>
+      <Custom Action="RequireComponent" After="CostFinalize">
+        NOT Installed AND (&amp;SignalLoop &lt;&gt; 3 AND &amp;StreamDeck &lt;&gt; 3)
+      </Custom>
+    </InstallExecuteSequence>
+    <Property Id="WINDOWSMAJOR">
+      <RegistrySearch Id="ReadWindowsMajor" Root="HKLM" Key="SOFTWARE\Microsoft\Windows NT\CurrentVersion"
+                      Name="CurrentMajorVersionNumber" Type="raw" Win64="yes"/>
+    </Property>
+    <Condition Message="Signal Loop requires 64-bit Windows 10 or later.">
+      Installed OR (VersionNT64 AND (VersionNT64 &gt;= 1000 OR WINDOWSMAJOR = "#10"))
+    </Condition>
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="LocalAppDataFolder">
+        <Directory Id="ProgramsRoot" Name="Programs">
+          <Directory Id="INSTALLFOLDER" Name="Signal Loop">
+            <Component Id="MeasurementEngine" Guid="1ABF535E-F078-4EBF-8345-B2792CA8E12B" Win64="yes">
+              <File Id="SignalLoopExe" Source="$(var.Payload)\SignalLoop.exe"/>
+              <RegistryValue Root="HKCU" Key="Software\Signal Loop" Name="MeasurementEngineInstalled"
+                             Type="integer" Value="1" KeyPath="yes"/>
+              <RemoveFolder Id="RemoveInstallFolder" On="uninstall"/>
+              <RemoveFolder Id="RemoveProgramsRootIfEmpty" Directory="ProgramsRoot" On="uninstall"/>
+            </Component>
+            <Component Id="DesktopEntry" Guid="A96EAE66-288A-4830-84AB-B6A3B1D55DDB" Win64="yes">
+              <Shortcut Id="OpenDesktop" Directory="SignalLoopMenu" Name="Signal Loop" Target="[INSTALLFOLDER]SignalLoop.exe"
+                        WorkingDirectory="INSTALLFOLDER" Icon="SignalLoopIcon" Description="Measure system audio latency"/>
+              <RemoveFolder Id="RemoveDesktopMenu" Directory="SignalLoopMenu" On="uninstall"/>
+              <RegistryValue Root="HKCU" Key="Software\Signal Loop" Name="DesktopInstalled" Type="integer" Value="1" KeyPath="yes"/>
+            </Component>
+            <Component Id="CompanionFiles" Guid="642EB660-8B13-4EB3-AB1F-37954C2FA541" Win64="yes">
+              <File Id="CompanionPlugin" Source="$(var.Payload)\local.audio.latency.streamDeckPlugin"/>
+              <Shortcut Id="InstallCompanion" Directory="SignalLoopMenu" Name="Install Signal Loop Stream Deck plug-in"
+                        Target="[#CompanionPlugin]" WorkingDirectory="INSTALLFOLDER" Icon="SignalLoopIcon"
+                        Description="Open Stream Deck and approve the Signal Loop plug-in"/>
+              <RemoveFolder Id="RemoveCompanionMenu" Directory="SignalLoopMenu" On="uninstall"/>
+              <RegistryValue Root="HKCU" Key="Software\Signal Loop" Name="CompanionPackageInstalled" Type="integer" Value="1" KeyPath="yes"/>
+            </Component>
+          </Directory>
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder">
+        <Directory Id="SignalLoopMenu" Name="Signal Loop"/>
+      </Directory>
+    </Directory>
+
+    <Feature Id="SignalLoop" Title="Signal Loop desktop app" Level="1" AllowAdvertise="no"
+             Description="See live playback delay and audio details from the Start menu.">
+      <ComponentRef Id="MeasurementEngine"/>
+      <ComponentRef Id="DesktopEntry"/>
+    </Feature>
+    <Feature Id="StreamDeck" Title="Stream Deck plug-in" Level="1" AllowAdvertise="no"
+             Description="Use a Stream Deck key to measure delay. Install Elgato Stream Deck first, then approve the plug-in after setup.">
+      <ComponentRef Id="MeasurementEngine"/>
+      <ComponentRef Id="CompanionFiles"/>
+    </Feature>
+    <UI>
+      <UIRef Id="WixUI_FeatureTree"/>
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="CustomizeDlg" Order="10">NOT Installed</Publish>
+      <Publish Dialog="CustomizeDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" Order="10">NOT Installed</Publish>
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="OpenCompanion" Order="1">
+        STREAMDECKHANDLER AND (&amp;StreamDeck = 3) AND (!StreamDeck &lt;&gt; 3 OR WIX_UPGRADE_DETECTED)
+      </Publish>
+    </UI>
+  </Product>
+</Wix>

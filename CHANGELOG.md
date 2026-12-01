@@ -1,0 +1,11 @@
+# Changelog
+
+## 1.11.1
+
+- Added one Windows installer for the desktop app, the Stream Deck plug-in, or both.
+- Added Stream Deck-only measurements and a Start menu shortcut to finish importing the plug-in later.
+- Separated release assets and build inputs from local design studies, test output, and previous installer builds.
+
+## 1.10.3
+
+- Kept the button focus highlight for keyboard navigation and removed the persistent highlight after mouse clicks.

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Signal Loop</title>
+  <link rel="stylesheet" href="inspector.css">
+</head>
+<body data-theme="dark">
+  <main>
+    <section class="routing" aria-label="Audio devices">
+      <header class="setup-heading">
+        <h2>Audio setup</h2>
+        <button id="refresh" type="button" disabled aria-label="Refresh audio devices">Refresh devices</button>
+      </header>
+      <label class="setting" for="output">Playback output
+        <select id="output" disabled></select>
+      </label>
+      <label class="setting" for="input">Microphone
+        <select id="input" disabled></select>
+      </label>
+      <label class="setting" for="mode">Playback mode
+        <select id="mode" disabled aria-describedby="mode-help">
+          <option value="standard" data-help="Normal Windows playback. Other apps can keep playing.">Standard (shared)</option>
+          <option value="minimum-shared" data-help="Tries a shorter audio buffer. Other apps can keep playing.">Low latency (shared)</option>
+          <option value="exclusive" data-help="Uses the output just for this test. Other apps may go quiet. Start at low volume.">Exclusive (low latency)</option>
+        </select>
+      </label>
+      <p id="mode-help"></p>
+      <div class="route-source">
+        <span id="route-source">Using app settings</span>
+        <button id="use-app" type="button" hidden>Use app settings</button>
+      </div>
+      <p id="route-status" hidden></p>
+    </section>
+    <section class="monitor" aria-label="Playback delay">
+      <header>
+        <h1>Playback delay</h1>
+        <span id="phase">Connecting</span>
+      </header>
+      <div class="measurement">
+        <div class="readout">
+          <output id="reading" aria-label="Playback delay in milliseconds">—</output> <span>ms</span>
+        </div>
+        <button id="toggle" type="button" disabled>Start test</button>
+      </div>
+      <p id="status" role="status">Connecting to Stream Deck…</p>
+      <p id="active-route" hidden></p>
+    </section>
+    <footer>
+      <img id="key-preview" src="images/key@2x.png" alt="Stream Deck key preview" width="48" height="48">
+      <label class="appearance" for="theme">Key theme
+        <select id="theme" disabled title="Changes the key and this panel.">
+          <option value="dark">Dark</option>
+          <option value="light">Light</option>
+        </select>
+      </label>
+      <button id="open" type="button" hidden disabled>Open desktop app</button>
+    </footer>
+  </main>
+  <script src="inspector.js"></script>
+</body>
+</html>

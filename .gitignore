@@ -1,0 +1,12 @@
+/build/
+/concepts/
+/.vs/
+/.idea/
+/.vscode/
+/.env
+/.env.*
+*.user
+*.log
+*.pfx
+*.snk
+Thumbs.db

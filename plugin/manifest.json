@@ -1,0 +1,34 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "UUID": "local.audio.latency",
+  "Name": "Signal Loop",
+  "Author": "Signal Loop",
+  "Description": "Measure Windows audio delay from a Stream Deck key using the Signal Loop measurement engine.",
+  "Version": "1.11.1.0",
+  "SDKVersion": 2,
+  "Software": { "MinimumVersion": "6.4" },
+  "OS": [{ "Platform": "windows", "MinimumVersion": "10" }],
+  "CodePath": "AudioLatency.exe",
+  "Icon": "images/plugin",
+  "Category": "Signal Loop",
+  "CategoryIcon": "images/category",
+  "Actions": [
+    {
+      "UUID": "local.audio.latency.readout",
+      "Name": "System Audio Latency",
+      "Tooltip": "Press to start or stop a measurement in Signal Loop.",
+      "Icon": "images/action",
+      "Controllers": ["Keypad"],
+      "PropertyInspectorPath": "inspector.html",
+      "SupportedInMultiActions": false,
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "images/key",
+          "Title": "",
+          "ShowTitle": false
+        }
+      ]
+    }
+  ]
+}

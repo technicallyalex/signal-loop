@@ -1,0 +1,70 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  color-scheme: dark;
+  --background: #111713;
+  --surface: #1b251e;
+  --border: #39483c;
+  --control-edge: #748b75;
+  --text: #edf3eb;
+  --muted: #adb9ad;
+  --accent: #c4ec9c;
+  --on-accent: #172312;
+  margin: 0;
+  color: var(--text);
+  background: var(--background);
+  font: 13px/1.4 "Segoe UI", sans-serif;
+}
+body[data-theme="light"] {
+  color-scheme: light;
+  --background: #f3f1e8;
+  --surface: #fffdf3;
+  --border: #b7bca9;
+  --control-edge: #7a826f;
+  --text: #252c22;
+  --muted: #525b4b;
+  --accent: #31533b;
+  --on-accent: #fffdf3;
+}
+main { max-width: 520px; margin: auto; padding: 9px 11px; }
+header { display: flex; gap: 7px; align-items: center; }
+h1, h2 { font-size: 13px; margin: 0; }
+.setup-heading { justify-content: space-between; margin-bottom: 4px; }
+#refresh { font-size: 11px; min-height: 22px; padding-block: 0; }
+#phase { margin-left: auto; color: var(--muted); font-size: 11px; }
+.monitor {
+  margin-top: 7px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.measurement { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 2px; }
+.readout { color: var(--accent); white-space: nowrap; }
+output { font: 700 30px/1.13 "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
+p { margin: 2px 0 0; color: var(--muted); font-size: 11px; }
+#mode-help { margin-block: 4px; }
+button, select {
+  min-width: 0;
+  min-height: 28px;
+  padding: 3px 6px;
+  border: 1px solid var(--control-edge);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+button:not(:disabled), select:not(:disabled) { cursor: pointer; }
+button:enabled:active, select:enabled:active { filter: brightness(.88); }
+button:disabled { opacity: .6; }
+select:disabled { opacity: .8; }
+button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+#toggle { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; min-width: 82px; }
+.setting { display: grid; grid-template-columns: 94px minmax(0, 1fr); align-items: center; gap: 6px; }
+.setting + .setting { margin-top: 4px; }
+.route-source { display: flex; justify-content: space-between; align-items: center; gap: 5px; min-height: 22px; margin-top: 2px; color: var(--muted); font-size: 11px; }
+#use-app { font-size: 11px; min-height: 22px; padding-block: 0; }
+footer { display: flex; align-items: center; gap: 7px; margin-top: 7px; }
+footer img { flex-shrink: 0; }
+.appearance { display: grid; gap: 1px; color: var(--muted); font-size: 11px; }
+.appearance select { min-height: 24px; }
+#open { margin-left: auto; }

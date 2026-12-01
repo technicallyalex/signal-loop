@@ -1,0 +1,39 @@
+name: Windows installer
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch WiX 3.14.1
+        shell: pwsh
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'wix314-binaries.zip'
+          $wix = Join-Path $env:RUNNER_TEMP 'wix314'
+          Invoke-WebRequest 'https://github.com/wixtoolset/wix3/releases/download/wix3141rtm/wix314-binaries.zip' -OutFile $archive
+          $expected = '6AC824E1642D6F7277D0ED7EA09411A508F6116BA6FAE0AA5F2C7DAA2FF43D31'
+          if ((Get-FileHash -LiteralPath $archive).Hash -ne $expected) { throw 'WiX archive hash mismatch.' }
+          Expand-Archive -LiteralPath $archive -DestinationPath $wix
+          "SIGNAL_LOOP_WIX=$wix" | Out-File -FilePath $env:GITHUB_ENV -Append
+      - name: Build app, plug-in, and MSI
+        shell: powershell
+        run: .\build-desktop.ps1 -WixDirectory $env:SIGNAL_LOOP_WIX
+      - name: Exercise installer choices
+        shell: pwsh
+        run: .\tests\installer.ps1 -Installer (Get-ChildItem build\SignalLoop-*-Setup.msi).FullName
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signal-loop-windows
+          if-no-files-found: error
+          path: |
+            build/SignalLoop-*-Setup.msi
+            build/SignalLoop-*-Setup.msi.sha256
+            build/local.audio.latency.streamDeckPlugin
