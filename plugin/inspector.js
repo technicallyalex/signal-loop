@@ -1,6 +1,7 @@
 const ui = Object.fromEntries(
     ["key-preview", "phase", "reading", "status", "toggle", "open", "theme",
-        "use-app", "refresh", "output", "input", "mode", "mode-help", "route-source", "route-status", "active-route"]
+        "use-app", "refresh", "output", "input", "mode", "mode-help", "route-source", "route-status", "active-route",
+        "update-status", "check-updates", "browse-update", "install-update", "update-companion"]
         .map(id => [id, document.getElementById(id)])
 );
 const phases = {
@@ -31,6 +32,7 @@ window.connectElgatoStreamDeckSocket = (port, uuid, event, _info, actionInfo) =>
     socket = connection;
     let source = "app", appRoute = fallbackRoute, keyRoute = fallbackRoute;
     let outputs = [], inputs = [], settingsLoaded = false, hasDesktop = false, state = {};
+    let updatePending = false, updateError = "";
     const selectedRoute = () => source === "key" ? keyRoute : appRoute;
 
     const send = (command, fields = {}) => {
@@ -54,6 +56,7 @@ window.connectElgatoStreamDeckSocket = (port, uuid, event, _info, actionInfo) =>
 
     function renderState() {
         const running = Boolean(state.running);
+        renderUpdates(running);
         ui.open.hidden = !hasDesktop;
         ui.open.disabled = !hasDesktop;
         const { output, input } = selectedRoute();
@@ -84,6 +87,29 @@ window.connectElgatoStreamDeckSocket = (port, uuid, event, _info, actionInfo) =>
         }
     }
 
+    function renderUpdates(running = Boolean(state.running)) {
+        const updates = state.updates || {};
+        const blocked = connection.readyState !== WebSocket.OPEN || updatePending || updates.busy;
+        ui["check-updates"].disabled = Boolean(blocked);
+        ui["browse-update"].disabled = Boolean(blocked);
+        ui["install-update"].hidden = !updates.availableVersion;
+        ui["install-update"].disabled = Boolean(blocked || running);
+        ui["update-companion"].hidden = !updates.companionAvailable;
+        ui["update-companion"].disabled = Boolean(blocked || running);
+        const status = updateError || (updatePending ? "Opening update controls…" : updates.status) ||
+            "Checks Downloads or the update folder set in Signal Loop.";
+        const note = running && updates.companionAvailable && !updates.availableVersion
+            ? status + " Stop the test before updating." : status;
+        if (ui["update-status"].textContent !== note) ui["update-status"].textContent = note;
+    }
+
+    function requestUpdate(command) {
+        updatePending = true;
+        updateError = "";
+        renderUpdates();
+        send(command);
+    }
+
     function save() {
         document.body.dataset.theme = ui.theme.value;
         send("configure", { ...keyRoute, theme: ui.theme.value, route: source });
@@ -93,6 +119,7 @@ window.connectElgatoStreamDeckSocket = (port, uuid, event, _info, actionInfo) =>
     connection.addEventListener("open", () => {
         connection.send(JSON.stringify({ event, uuid }));
         send("list");
+        renderUpdates();
     });
     connection.addEventListener("message", ({ data }) => {
         if (socket !== connection) return;
@@ -118,6 +145,7 @@ window.connectElgatoStreamDeckSocket = (port, uuid, event, _info, actionInfo) =>
             renderRouting();
         } else if (payload.kind === "state") {
             state = payload;
+            if (payload.updates) updatePending = false;
             if (payload.appRoute && routeId(payload.appRoute) !== routeId(appRoute)) {
                 appRoute = payload.appRoute;
                 if (settingsLoaded && source === "app") renderRouting();
@@ -127,6 +155,9 @@ window.connectElgatoStreamDeckSocket = (port, uuid, event, _info, actionInfo) =>
             if (payload.keyImage && ui["key-preview"].getAttribute("src") !== payload.keyImage)
                 ui["key-preview"].src = payload.keyImage;
             ui.reading.textContent = Number.isFinite(payload.milliseconds) ? payload.milliseconds.toFixed(1) : "—";
+        } else if (payload.kind === "updates-error") {
+            updatePending = false;
+            updateError = payload.status;
         }
         renderState();
     });
@@ -135,10 +166,15 @@ window.connectElgatoStreamDeckSocket = (port, uuid, event, _info, actionInfo) =>
         for (const id of [...deviceControls, "toggle", "open", "theme"]) ui[id].disabled = true;
         ui.phase.textContent = "Disconnected";
         ui.status.textContent = "Open Stream Deck again to reconnect.";
+        renderUpdates();
     });
     ui.open.onclick = () => send("open");
     ui.refresh.onclick = () => send("list");
     ui.toggle.onclick = () => send("toggle");
+    ui["check-updates"].onclick = () => requestUpdate("updates-check");
+    ui["browse-update"].onclick = () => requestUpdate("updates-browse");
+    ui["install-update"].onclick = () => requestUpdate("updates-install");
+    ui["update-companion"].onclick = () => requestUpdate("updates-companion");
     ui.theme.onchange = save;
     ui["use-app"].onclick = () => {
         if (source === "app") {

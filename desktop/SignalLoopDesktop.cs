@@ -326,6 +326,18 @@ internal sealed partial class SignalLoopDesktop
                 case "open":
                     ShowWindow();
                     break;
+                case "updates-check":
+                    CheckUpdates();
+                    break;
+                case "updates-browse":
+                    window.Dispatcher.BeginInvoke(new Action(BrowseUpdate));
+                    break;
+                case "updates-install":
+                    window.Dispatcher.BeginInvoke(new Action(InstallUpdate));
+                    break;
+                case "updates-companion":
+                    window.Dispatcher.BeginInvoke(new Action(InstallCompanionUpdate));
+                    break;
                 case "toggle":
                     if (active != null)
                     {
@@ -360,6 +372,7 @@ internal sealed partial class SignalLoopDesktop
         var selection = ReadSelections();
         return new DesktopControl.State {
             phase = testPhase, status = status.Text, running = active != null,
+            updates = ReadUpdateState(),
             route = selection, preferred = keyRouteSelected ? preferredBeforeOverride : selection,
             milliseconds = testPhase == "live" &&
                 double.TryParse(reading.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out value)

@@ -68,3 +68,6 @@ footer img { flex-shrink: 0; }
 .appearance { display: grid; gap: 1px; color: var(--muted); font-size: 11px; }
 .appearance select { min-height: 24px; }
 #open { margin-left: auto; }
+.updates { margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--border); }
+.updates summary { cursor: pointer; width: fit-content; }
+.update-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }

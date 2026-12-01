@@ -58,6 +58,15 @@ internal static class DesktopControl
         public bool running { get; set; }
         public Settings route { get; set; }
         public Settings preferred { get; set; }
+        public UpdateState updates { get; set; }
+    }
+
+    internal sealed class UpdateState
+    {
+        public string status { get; set; }
+        public bool busy { get; set; }
+        public string availableVersion { get; set; }
+        public bool companionAvailable { get; set; }
     }
 
     private static readonly string Channel = "SignalLoop.Desktop.v1." +

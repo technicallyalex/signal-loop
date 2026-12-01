@@ -36,6 +36,7 @@ internal sealed partial class SignalLoopDesktop
     private bool? displayedLight;
     private ReleaseUpdates.Candidate update;
     private bool updateBusy;
+    private bool companionUpdateAvailable;
     private long lastDeckContact;
     private int deckKeyCount;
 
@@ -174,6 +175,7 @@ internal sealed partial class SignalLoopDesktop
 
     private async void CheckUpdates()
     {
+        if (updateBusy || closing) return;
         string folder = UpdateFolder;
         var current = InstalledRelease;
         var note = Get<TextBlock>("UpdateStatus");
@@ -183,9 +185,12 @@ internal sealed partial class SignalLoopDesktop
         note.Text = "Checking for updates…";
         try
         {
+            var companion = InstalledCompanion();
+            companionUpdateAvailable = companion != null && companion < version && File.Exists(CompanionPackagePath);
             int skipped = 0;
             update = await Task.Run(() => ReleaseUpdates.Find(folder, current, out skipped));
             note.Text = update != null ? UpdateReadyMessage(update.Version)
+                : companionUpdateAvailable ? "A Stream Deck plug-in update is ready. Approve the update in Stream Deck when prompted."
                 : skipped > 0 ? "No update could be verified. Make sure the installer and its matching .sha256 file are together."
                 : "There’s no newer Signal Loop installer in this folder.";
         }
@@ -197,17 +202,18 @@ internal sealed partial class SignalLoopDesktop
 
     private async void BrowseUpdate()
     {
+        if (updateBusy || closing) return;
         var dialog = new OpenFileDialog { Title = "Select a Signal Loop installer",
             Filter = "Signal Loop installer (*.msi)|*.msi", CheckFileExists = true };
         if (Directory.Exists(UpdateFolder)) dialog.InitialDirectory = UpdateFolder;
-        if (dialog.ShowDialog(window) != true) return;
         var note = Get<TextBlock>("UpdateStatus");
         updateBusy = true;
-        update = null;
         UpdateInstallerButtons();
-        note.Text = "Checking the installer…";
         try
         {
+            if ((window.IsVisible ? dialog.ShowDialog(window) : dialog.ShowDialog()) != true) return;
+            update = null;
+            note.Text = "Checking the installer…";
             var candidate = await Task.Run(() => ReleaseUpdates.Validate(dialog.FileName));
             if (candidate.Version <= InstalledRelease)
                 throw new InvalidOperationException("Select a newer Signal Loop version.");
@@ -216,6 +222,16 @@ internal sealed partial class SignalLoopDesktop
         }
         catch (Exception error) { note.Text = UpdateError(error); }
         finally { updateBusy = false; UpdateInstallerButtons(); }
+    }
+
+    private DesktopControl.UpdateState ReadUpdateState()
+    {
+        return new DesktopControl.UpdateState {
+            status = Get<TextBlock>("UpdateStatus").Text,
+            busy = updateBusy || closing,
+            availableVersion = update == null ? null : update.Version.ToString(),
+            companionAvailable = companionUpdateAvailable
+        };
     }
 
     private void UpdateInstallerButtons(bool testStateChanged = false)
@@ -236,7 +252,7 @@ internal sealed partial class SignalLoopDesktop
 
     private async void InstallUpdate()
     {
-        if (update == null || active != null || updateBusy) return;
+        if (update == null || active != null || updateBusy || closing) return;
         var note = Get<TextBlock>("UpdateStatus");
         var selected = update;
         updateBusy = true;
@@ -253,8 +269,11 @@ internal sealed partial class SignalLoopDesktop
                 note.Text = "Stop the test before installing the update.";
                 return;
             }
-            if (MessageBox.Show(window, "Close Signal Loop and install v" + candidate.Version + "? Your settings will be kept.",
-                "Install update", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            string prompt = "Close Signal Loop and install v" + candidate.Version + "? Your settings will be kept.";
+            var decision = window.IsVisible
+                ? MessageBox.Show(window, prompt, "Install Signal Loop update", MessageBoxButton.YesNo, MessageBoxImage.Question)
+                : MessageBox.Show(prompt, "Install Signal Loop update", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (decision != MessageBoxResult.Yes || closing) return;
             if (active != null)
             {
                 note.Text = "Stop the test before installing the update.";
@@ -270,6 +289,30 @@ internal sealed partial class SignalLoopDesktop
         }
         catch (Exception error) { closing = false; note.Text = UpdateError(error); }
         finally { updateBusy = false; UpdateInstallerButtons(); }
+    }
+
+    private void InstallCompanionUpdate()
+    {
+        if (updateBusy || closing) return;
+        var note = Get<TextBlock>("UpdateStatus");
+        if (active != null)
+        {
+            note.Text = "Stop the test before installing the plug-in update.";
+            return;
+        }
+        var installed = InstalledCompanion();
+        companionUpdateAvailable = installed != null && installed < version && File.Exists(CompanionPackagePath);
+        if (!companionUpdateAvailable)
+        {
+            note.Text = "Check for updates again.";
+            return;
+        }
+        try
+        {
+            LaunchCompanionPackage();
+            note.Text = "Approve the plug-in update in Stream Deck.";
+        }
+        catch (Exception error) { note.Text = UpdateError(error); }
     }
 
     private static string UpdateError(Exception error)
@@ -291,7 +334,7 @@ internal sealed partial class SignalLoopDesktop
         Get<TextBlock>("DeckConnection").Text = linked ? (deckKeyCount == 1 ? "1 key connected" :
             deckKeyCount + " keys connected") : "No Signal Loop key connected.";
         var install = Get<Button>("InstallPlugin");
-        install.IsEnabled = !bundled || installed == null || installed <= version;
+        install.IsEnabled = active == null && (!bundled || installed == null || installed <= version);
         install.Content = !bundled ? "_Add plug-in from Setup…" : installed > version ? "Plug-in is newer" : installed == null ? "_Install plug-in…" :
             installed < version ? "_Update plug-in…" : "_Reinstall plug-in…";
     }
@@ -322,6 +365,7 @@ internal sealed partial class SignalLoopDesktop
 
     private void OpenPluginPackage()
     {
+        if (active != null || closing) return;
         string file = CompanionPackagePath;
         try
         {
@@ -331,7 +375,7 @@ internal sealed partial class SignalLoopDesktop
                     "Stream Deck plug-in", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
-            using (Process.Start(new ProcessStartInfo(file) { UseShellExecute = true })) { }
+            LaunchCompanionPackage();
         }
         catch (Win32Exception)
         {
@@ -342,6 +386,11 @@ internal sealed partial class SignalLoopDesktop
         {
             MessageBox.Show(window, error.Message, "Stream Deck plug-in", MessageBoxButton.OK, MessageBoxImage.Error);
         }
+    }
+
+    private static void LaunchCompanionPackage()
+    {
+        using (Process.Start(new ProcessStartInfo(CompanionPackagePath) { UseShellExecute = true })) { }
     }
 
     private void OpenStreamDeck()

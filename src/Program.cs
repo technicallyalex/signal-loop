@@ -168,6 +168,12 @@ internal sealed class Program
                     case "open":
                         await Control(context, key, "open");
                         break;
+                    case "updates-check":
+                    case "updates-browse":
+                    case "updates-install":
+                    case "updates-companion":
+                        await Control(context, key, StringAt(payload, "command"));
+                        break;
                 }
                 break;
         }
@@ -219,7 +225,9 @@ internal sealed class Program
     private async Task Control(string context, Key key, string command)
     {
         if (command == "open" && !DesktopControl.HasDesktopApp) return;
-        key.Notice = null;
+        bool updating = command.StartsWith("updates-", StringComparison.Ordinal);
+        if (!updating) key.Notice = null;
+        string failure = null;
         var request = new DesktopControl.Request { command = command, owner = ownerPrefix + context };
         if (command == "toggle" && key.UseKeyRoute)
         {
@@ -236,8 +244,10 @@ internal sealed class Program
                 latest = DesktopControl.Send(request, 4000);
             }
             if (latest == null)
-                key.Notice = File.Exists(DesktopPath) ? "Signal Loop didn’t start. Try again."
+                failure = File.Exists(DesktopPath) ? "Signal Loop didn’t start. Try again."
                     : "Run Signal Loop Setup and select the Stream Deck plug-in.";
+            else if (updating && latest.updates == null)
+                failure = "Install a newer Signal Loop Setup package to manage updates here.";
             else if (command == "toggle" && !latest.running && (latest.phase == "setup" || latest.phase == "error"))
                 key.Notice = latest.status;
             else
@@ -246,8 +256,19 @@ internal sealed class Program
         catch (Exception error)
         {
             if (!(error is IOException || error is TimeoutException || error is Win32Exception)) throw;
-            key.Notice = "Signal Loop didn’t respond. Try starting the test again.";
+            failure = "Signal Loop didn’t respond. Try again.";
         }
+        if (updating)
+        {
+            key.LastStatus = null;
+            if (failure != null)
+            {
+                await Send(new { @event = "sendToPropertyInspector", context,
+                    payload = new { kind = "updates-error", status = failure } });
+                return;
+            }
+        }
+        else if (failure != null) key.Notice = failure;
         await PublishAll();
     }
 
@@ -286,14 +307,16 @@ internal sealed class Program
         }
         var appRoute = desktop == null ? null : DescribeRoute(desktop.preferred);
         var activeRoute = running ? DescribeRoute(desktop.route) : null;
+        var updates = desktop == null ? null : desktop.updates;
         bool hasDesktop = DesktopControl.HasDesktopApp;
         string statusSignature = imageSignature + "/" + phase + "/" + running + "/" + value + "/" + status +
-            "/" + json.Serialize(appRoute) + "/" + json.Serialize(activeRoute) + "/" + hasDesktop;
+            "/" + json.Serialize(appRoute) + "/" + json.Serialize(activeRoute) + "/" + hasDesktop +
+            "/" + json.Serialize(updates);
         if (key.Inspector && key.LastStatus != statusSignature)
         {
             await Send(new { @event = "sendToPropertyInspector", context,
                 payload = new { kind = "state", milliseconds = value, phase, status, running, keyImage = key.Image,
-                    appRoute, activeRoute, hasDesktop } });
+                    appRoute, activeRoute, hasDesktop, updates } });
             key.LastStatus = statusSignature;
         }
     }

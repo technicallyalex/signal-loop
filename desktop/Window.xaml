@@ -319,7 +319,7 @@
           </Border>
           <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,13,0,14">
             <StackPanel>
-              <TextBlock Text="APP UPDATES" Style="{StaticResource Section}" Margin="0,0,0,5"/>
+              <TextBlock Text="UPDATES" Style="{StaticResource Section}" Margin="0,0,0,5"/>
               <TextBlock Text="Save the installer and its matching verification file (.sha256) in the same folder. Then check for updates."
                          TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,0,0,8" FontSize="12"/>
               <DockPanel Margin="0,0,0,8">

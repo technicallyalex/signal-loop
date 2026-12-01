@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.3
+
+- Added update checks and installation controls to the Stream Deck key settings, including when only the plug-in is installed.
+
 ## 1.11.2
 
 - Simplified Windows Setup to one screen with checkboxes for the desktop app and Stream Deck plug-in.

@@ -60,6 +60,11 @@ Run `.\build-desktop.ps1` to compile both apps and create the MSI and its SHA-25
 
 The MSI is the unified release download. The separate `.streamDeckPlugin` file can reinstall the key through Stream Deck on a PC with a Signal Loop measurement engine already installed. GitHub Actions builds the MSI and checksum and exercises all three component selections on Windows.
 
-To build an update, increment the version in `plugin/manifest.json` and rebuild. Keep the newer installer and its SHA-256 file together. In **Settings → App updates**, choose the folder where you saved them and click **Check for updates**. You can also choose **Choose an installer…**. After Signal Loop verifies the package, choose **Install update** to launch Windows Installer. The existing app installation is upgraded in place and your settings are kept.
+To build an update, increment the version in `plugin/manifest.json` and rebuild. Keep the newer installer and its SHA-256 file together.
 
-Update checks look in a local folder, defaulting to Downloads. If the plug-in is selected during an update, approve the new package when Stream Deck opens. Keep the plug-in and action UUIDs to retain existing key assignments.
+- In the desktop app, open **Settings → Updates**.
+- In Stream Deck, select the Signal Loop key and expand **Updates**. This also works with a plug-in-only installation.
+
+Choose **Check for updates** to look in Downloads or the folder selected in the desktop app. Use **Choose an installer…** to pick a specific file. After Signal Loop verifies the package, select **Install update**. Stop any active test before installing. Windows Setup upgrades the current installation and keeps your settings.
+
+If Setup includes the Stream Deck plug-in, approve the new package in Stream Deck. If you skipped that prompt, choose **Check for updates** and then **Update plug-in** in the key settings to reopen it. Keep the plug-in and action UUIDs to retain existing key assignments.

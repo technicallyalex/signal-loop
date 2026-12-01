@@ -57,6 +57,16 @@
       </label>
       <button id="open" type="button" hidden disabled>Open desktop app</button>
     </footer>
+    <details class="updates">
+      <summary>Updates</summary>
+      <p id="update-status" role="status">Checks Downloads or the update folder set in Signal Loop.</p>
+      <div class="update-actions">
+        <button id="check-updates" type="button" disabled>Check for updates</button>
+        <button id="browse-update" type="button" disabled>Choose an installer…</button>
+        <button id="install-update" type="button" hidden disabled>Install update</button>
+        <button id="update-companion" type="button" hidden disabled>Update plug-in</button>
+      </div>
+    </details>
   </main>
   <script src="inspector.js"></script>
 </body>
