@@ -4,6 +4,8 @@ Signal Loop measures the end-to-end playback delay of your Windows audio setup. 
 
 ## Install
 
+The desktop app requires 64-bit Windows 10 or 11 and .NET Framework 4.8. The companion requires Stream Deck 6.4 or newer.
+
 [Download the unified Windows installer from GitHub Releases](https://github.com/technicallyalex/signal-loop/releases).
 
 Run `SignalLoop-<version>-Setup.msi`. For a new installation, Setup checks both components. Uncheck any component you want to skip, then select **Install**.
@@ -42,6 +44,10 @@ The measurement runs from submitting the chirp to the selected Windows playback 
 
 In the desktop app, **Audio details** shows the sample rate, bit depth, encoding, channels, buffer size, and processing interval for playback and capture. The Windows shared format appears when Windows exposes it. [Microsoft audio buffer documentation](https://learn.microsoft.com/en-us/windows/win32/api/audioclient/nf-audioclient-iaudioclient-getbuffersize)
 
+### No signal
+
+If the key shows **No signal**, check that you can hear the test sound, then move the microphone closer. If the microphone uses voice isolation or noise suppression, try a microphone that can pick up the test sound. Use **Refresh devices** after reconnecting a device.
+
 ## Playback paths
 
 - **Standard (shared)** uses normal Windows playback. Other apps can keep playing through the same output.
@@ -52,11 +58,9 @@ Stop the measurement to release the output and microphone. If Windows disconnect
 
 Use the same microphone and placement to compare paths. The key displays the acoustic measurement for the chosen path. Driver-reported periods are used to open streams. [Microsoft documentation on shared and exclusive playback](https://learn.microsoft.com/en-us/windows/win32/coreaudio/exclusive-mode-streams)
 
-If the key shows **No signal**, check that you can hear the test sound, then move the microphone closer. If the microphone uses voice isolation or noise suppression, try a microphone that can pick up the test sound. Use **Refresh devices** after reconnecting a device. Signal Loop processes microphone samples in memory during the test.
+Signal Loop processes microphone samples in memory during the test.
 
 ## Build and update
-
-The desktop app requires 64-bit Windows 10 or 11 and .NET Framework 4.8. The companion requires Stream Deck 6.4 or newer.
 
 Run `.\build-desktop.ps1` to compile both apps and create the MSI and its SHA-256 file. The build uses WPF for the Windows UI and shares the C# WASAPI engine with the plug-in. Place the [WiX 3.14.1 binaries](https://github.com/wixtoolset/wix3/releases/tag/wix3141rtm) in `build/tools/wix314`, or pass the binaries folder with `-WixDirectory`. Run `.\build.ps1` for the plug-in package alone. Run `.\build\local.audio.latency.sdPlugin\AudioLatency.exe --devices` to check active inputs and outputs.
 
