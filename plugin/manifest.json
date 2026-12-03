@@ -4,7 +4,7 @@
   "Name": "Signal Loop",
   "Author": "Signal Loop",
   "Description": "Measure Windows audio delay from a Stream Deck key using the Signal Loop measurement engine.",
-  "Version": "1.12.1.0",
+  "Version": "1.12.2.0",
   "SDKVersion": 2,
   "Software": { "MinimumVersion": "6.4" },
   "OS": [{ "Platform": "windows", "MinimumVersion": "10" }],
