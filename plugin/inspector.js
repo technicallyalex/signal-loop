@@ -73,6 +73,9 @@ window.connectElgatoStreamDeckSocket = (port, uuid, event, _info, actionInfo) =>
             status = !hasOutput && !hasInput ? "Choose a playback output and a microphone." :
                 !hasOutput ? "Choose a playback output." : "Choose a microphone.";
         }
+        if (phase === "no-signal") {
+            status += " Check that you can hear the test sound and bring the microphone closer.";
+        }
         ui.phase.textContent = phases[phase] || "Connecting";
         if (ui.status.textContent !== status) ui.status.textContent = status;
         const activeRoute = state.activeRoute;

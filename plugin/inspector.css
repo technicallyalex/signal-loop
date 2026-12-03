@@ -28,7 +28,9 @@ body[data-theme="light"] {
 }
 main { max-width: 520px; margin: auto; padding: 9px 11px; }
 header { display: flex; gap: 7px; align-items: center; }
-h1, h2 { font-size: 13px; margin: 0; }
+h1, h2 { margin: 0; }
+h1 { font-size: 18px; }
+h2 { font-size: 15px; }
 .setup-heading { justify-content: space-between; margin-bottom: 4px; }
 #refresh { font-size: 11px; min-height: 22px; padding-block: 0; }
 #phase { margin-left: auto; color: var(--muted); font-size: 11px; }
@@ -41,7 +43,7 @@ h1, h2 { font-size: 13px; margin: 0; }
 .measurement { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 2px; }
 .readout { color: var(--accent); white-space: nowrap; }
 output { font: 700 30px/1.13 "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
-p { margin: 2px 0 0; color: var(--muted); font-size: 11px; }
+p { margin: 2px 0 0; color: var(--muted); font-size: 12px; line-height: 1.4; }
 #mode-help { margin-block: 4px; }
 button, select {
   min-width: 0;
