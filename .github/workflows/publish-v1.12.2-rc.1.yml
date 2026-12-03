@@ -1,0 +1,68 @@
+name: Publish signal-loop v1.12.2-rc.1
+
+on:
+  push:
+    branches: ['codex/impeccable-release-v1.12.2-rc.1']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-v1.12.2-rc.1
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and verify packages
+        shell: pwsh
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'wix314-binaries.zip'
+          $wix = Join-Path $env:RUNNER_TEMP 'wix314'
+          Invoke-WebRequest 'https://github.com/wixtoolset/wix3/releases/download/wix3141rtm/wix314-binaries.zip' -OutFile $archive
+          if ((Get-FileHash -LiteralPath $archive).Hash -ne '6AC824E1642D6F7277D0ED7EA09411A508F6116BA6FAE0AA5F2C7DAA2FF43D31') { throw 'WiX archive hash mismatch.' }
+          Expand-Archive -LiteralPath $archive -DestinationPath $wix
+          .\build-desktop.ps1 -WixDirectory $wix
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          .\tests\installer.ps1 -Installer (Get-Item build/SignalLoop-1.12.2-Setup.msi).FullName
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          if-no-files-found: error
+          path: |
+            build/SignalLoop-1.12.2-Setup.msi
+            build/SignalLoop-1.12.2-Setup.msi.sha256
+
+  publish:
+    needs: package
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: packages
+      - name: Verify and publish release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: v1.12.2-rc.1
+          RELEASE_NOTES: "Improves the Stream Deck inspector typography and adds on-screen recovery steps when no signal is detected."
+        run: |
+          set -euo pipefail
+          files=()
+          while IFS= read -r -d '' file; do
+            test -s "$file"
+            files+=("$file")
+          done < <(find packages -type f -print0 | sort -z)
+          test "${#files[@]}" -ge 2
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            echo 'Release already exists. Refusing to replace it.' >&2
+            exit 1
+          fi
+          gh release create "$RELEASE_TAG" "${files[@]}" --target "$GITHUB_SHA" --draft --prerelease --title "signal-loop v1.12.2-rc.1" --notes "$RELEASE_NOTES"
+          gh release edit "$RELEASE_TAG" --draft=false --prerelease --latest=false
